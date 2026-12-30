@@ -27,6 +27,15 @@ describe('vcf-lookup-field: dialog', () => {
       expect(isShownInDialog(el, el._selected)).to.be.true;
     });
 
+    it('keeps the configured minimum dialog width when the field has a theme', async () => {
+      el.style.setProperty('--vcf-lookup-field-dialog-min-width', '507px');
+      el.theme = 'integrated';
+      await openDialog(el);
+
+      const overlay = el._dialog.shadowRoot.querySelector('vaadin-dialog-overlay');
+      expect(getComputedStyle(overlay.shadowRoot.querySelector('[part="overlay"]')).minWidth).to.equal('507px');
+    });
+
     ['backdrop', 'overlay', 'header', 'title', 'header-content', 'content', 'footer'].forEach(part => {
       it(`exposes the dialog ${part} to page styles as dialog-${part}`, async () => {
         const style = document.createElement('style');

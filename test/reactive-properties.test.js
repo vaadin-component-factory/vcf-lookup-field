@@ -195,13 +195,38 @@ describe('vcf-lookup-field: properties set after initialization', () => {
       expect(el._dialog.resizable).to.be.false;
     });
 
-    it('forwards the theme changed after initialization', async () => {
-      const el = await lookupFixture();
+    it('keeps the dialog theme alongside the initial and updated host themes', async () => {
+      const el = await lookupFixture(
+        html`
+          <vcf-lookup-field theme="integrated"></vcf-lookup-field>
+        `
+      );
+
+      expect(el._dialog.getAttribute('theme').split(' ')).to.have.members(['lookup-dialog', 'integrated']);
+      expect(el._field.getAttribute('theme')).to.equal('integrated');
 
       el.theme = 'small';
       await nextFrame();
 
-      expect(el._dialog.getAttribute('theme')).to.equal('small');
+      expect(el._dialog.getAttribute('theme').split(' ')).to.have.members(['lookup-dialog', 'small']);
+
+      el.theme = undefined;
+      await nextFrame();
+
+      expect(el._dialog.getAttribute('theme')).to.equal('lookup-dialog');
+      expect(el._field.hasAttribute('theme')).to.be.false;
+    });
+
+    it('does not duplicate an explicit lookup-dialog token or preserve empty tokens', async () => {
+      const el = await lookupFixture();
+      el.theme = '  integrated\tlookup-dialog  full-width lookup-dialog ';
+      await nextFrame();
+
+      expect(el._dialog.getAttribute('theme').split(' ')).to.have.members([
+        'lookup-dialog',
+        'integrated',
+        'full-width'
+      ]);
     });
 
     it('keeps a slotted dialog header in charge of the title', async () => {

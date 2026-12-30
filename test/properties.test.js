@@ -23,9 +23,11 @@ describe('vcf-lookup-field: properties', () => {
       expect(el.createhidden).to.be.true;
     });
 
-    it('uses "lookup-dialog" as the default theme', async () => {
+    it('applies the default "lookup-dialog" theme only to the dialog', async () => {
       const el = await lookupFixture();
-      expect(el.theme).to.equal('lookup-dialog');
+      expect(el.hasAttribute('theme')).to.be.false;
+      expect(el._field.hasAttribute('theme')).to.be.false;
+      expect(el._dialog.getAttribute('theme')).to.equal('lookup-dialog');
     });
 
     it('provides English i18n strings', async () => {

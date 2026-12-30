@@ -580,9 +580,8 @@ export class LookupField extends SlotStylesMixin(
     comboBox.setAttribute('clear-button-visible', '');
     comboBox.setAttribute('allow-custom-value', '');
 
-    // Kept on purpose, do not fold it into the slotted-field path: the host
-    // always has a value for `itemLabelPath`, `itemValuePath` and `theme`, so
-    // forwarding them to a slotted field would overwrite the paths and theme it
+    // Kept on purpose, do not fold it into the slotted-field path: forwarding
+    // the host's item paths and theme to a slotted field would overwrite what it
     // was declared with. `_forwardFieldState()` uses this reference to push them
     // onto the combo box generated here and nowhere else. See #33 and #37.
     this.__generatedField = comboBox;
@@ -605,10 +604,9 @@ export class LookupField extends SlotStylesMixin(
    * field already agrees with are left alone too, which is what keeps an update
    * that arrived *from* the field from being pushed straight back at it.
    *
-   * The item paths and the theme always have a value on the host, so they are
-   * only pushed onto the combo box this element generated. A slotted field
-   * keeps the ones it was declared with. This special case is intentional
-   * (see `_createComboBox()`), so leave it in place.
+   * The item paths and the theme are only pushed onto the combo box this
+   * element generated. A slotted field keeps the ones it was declared with.
+   * This special case is intentional (see `_createComboBox()`), so leave it in place.
    * @private
    */
   _forwardFieldState() {
@@ -635,21 +633,11 @@ export class LookupField extends SlotStylesMixin(
     if (field === this.__generatedField) {
       field.itemLabelPath = this.itemLabelPath;
       field.itemValuePath = this.itemValuePath;
-      this.__forwardTheme(field);
-    }
-  }
-
-  /**
-   * Copies the host theme onto a generated child. `theme` is an attribute on
-   * both the combo box and the dialog, so an unset host theme has to remove it
-   * rather than write the string "undefined".
-   * @private
-   */
-  __forwardTheme(element) {
-    if (this.theme == null) {
-      element.removeAttribute('theme');
-    } else {
-      element.setAttribute('theme', this.theme);
+      if (this.theme == null) {
+        field.removeAttribute('theme');
+      } else {
+        field.setAttribute('theme', this.theme);
+      }
     }
   }
 
@@ -685,7 +673,10 @@ export class LookupField extends SlotStylesMixin(
       return;
     }
     this.__updateDialogHeaderTitle();
-    this.__forwardTheme(dialog);
+    // The overlay's minimum width depends on this token, even with a custom theme.
+    const themes = new Set((this.theme || '').split(/\s+/).filter(Boolean));
+    themes.add('lookup-dialog');
+    dialog.setAttribute('theme', Array.from(themes).join(' '));
     dialog.modeless = !!this.modeless;
     dialog.draggable = !!this.draggable;
     dialog.resizable = !!this.resizable;
@@ -1815,7 +1806,6 @@ export class LookupField extends SlotStylesMixin(
       theme: {
         type: String,
         sync: true,
-        value: 'lookup-dialog',
         reflectToAttribute: true,
         observer: '__themeChanged'
       },
